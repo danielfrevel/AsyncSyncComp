@@ -1,0 +1,333 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/AsyncPerformanceTest/AsyncPerformanceTest.csproj",
+        "/property:GenerateFullPaths=true",
+        "/consoleloggerparameters:NoSummary"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "publish",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "publish",
+        "${workspaceFolder}/AsyncPerformanceTest/AsyncPerformanceTest.csproj",
+        "/property:GenerateFullPaths=true",
+        "/consoleloggerparameters:NoSummary"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "watch",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "watch",
+        "run",
+        "--project",
+        "${workspaceFolder}/AsyncPerformanceTest/AsyncPerformanceTest.csproj"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "run",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "run",
+        "--project",
+        "${workspaceFolder}/AsyncPerformanceTest/AsyncPerformanceTest.csproj"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      },
+      "isBackground": true,
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "new",
+        "showReuseMessage": true,
+        "clear": false
+      }
+    },
+    {
+      "label": "build-console-client",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/ConsoleClient/ConsoleClient.csproj",
+        "/property:GenerateFullPaths=true",
+        "/consoleloggerparameters:NoSummary"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "run-console-client",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "run",
+        "--project",
+        "${workspaceFolder}/ConsoleClient/ConsoleClient.csproj"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "run-console-client-auto",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "run",
+        "--project",
+        "${workspaceFolder}/ConsoleClient/ConsoleClient.csproj",
+        "--",
+        "auto"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "init-database",
+      "command": "bash",
+      "type": "process",
+      "args": ["${workspaceFolder}/init-database.sh"],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "init-database-liquibase",
+      "command": "bash",
+      "type": "process",
+      "args": ["${workspaceFolder}/init-database-liquibase.sh"],
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "liquibase-update",
+      "command": "liquibase",
+      "type": "process",
+      "args": ["update"],
+      "options": {
+        "cwd": "${workspaceFolder}/database"
+      },
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "liquibase-status",
+      "command": "liquibase",
+      "type": "process",
+      "args": ["status"],
+      "options": {
+        "cwd": "${workspaceFolder}/database"
+      },
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "liquibase-rollback",
+      "command": "liquibase",
+      "type": "process",
+      "args": ["rollback-count", "1"],
+      "options": {
+        "cwd": "${workspaceFolder}/database"
+      },
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "liquibase-update-sql",
+      "command": "liquibase",
+      "type": "process",
+      "args": ["update-sql"],
+      "options": {
+        "cwd": "${workspaceFolder}/database"
+      },
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "start-monitoring",
+      "command": "bash",
+      "type": "process",
+      "args": ["${workspaceFolder}/scripts/start-monitoring.sh"],
+      "group": "test",
+      "isBackground": true,
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "test-sync",
+      "command": "k6",
+      "type": "process",
+      "args": [
+        "run",
+        "${workspaceFolder}/load-tests/test-sync.js",
+        "--out",
+        "json=${workspaceFolder}/results/results-sync.json"
+      ],
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "test-async",
+      "command": "k6",
+      "type": "process",
+      "args": [
+        "run",
+        "${workspaceFolder}/load-tests/test-async.js",
+        "--out",
+        "json=${workspaceFolder}/results/results-async.json"
+      ],
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "test-comparison",
+      "command": "k6",
+      "type": "process",
+      "args": [
+        "run",
+        "${workspaceFolder}/load-tests/test-comparison.js",
+        "--out",
+        "json=${workspaceFolder}/results/results-comparison.json"
+      ],
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "analyze-results",
+      "command": "python",
+      "type": "process",
+      "args": ["${workspaceFolder}/analysis/generate-report.py"],
+      "group": "test",
+      "dependsOn": [
+        "organize-data",
+        "analyze-threadpool",
+        "analyze-throughput",
+        "analyze-latency",
+        "analyze-errors"
+      ],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "new"
+      }
+    },
+    {
+      "label": "organize-data",
+      "command": "python",
+      "type": "process",
+      "args": ["${workspaceFolder}/analysis/organize-data.py"],
+      "group": "test"
+    },
+    {
+      "label": "analyze-threadpool",
+      "command": "python",
+      "type": "process",
+      "args": ["${workspaceFolder}/analysis/analyze-threadpool.py"],
+      "group": "test"
+    },
+    {
+      "label": "analyze-throughput",
+      "command": "python",
+      "type": "process",
+      "args": ["${workspaceFolder}/analysis/analyze-throughput.py"],
+      "group": "test"
+    },
+    {
+      "label": "analyze-latency",
+      "command": "python",
+      "type": "process",
+      "args": ["${workspaceFolder}/analysis/analyze-latency.py"],
+      "group": "test"
+    },
+    {
+      "label": "analyze-errors",
+      "command": "python",
+      "type": "process",
+      "args": ["${workspaceFolder}/analysis/analyze-errors.py"],
+      "group": "test"
+    }
+  ]
+}

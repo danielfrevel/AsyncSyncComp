@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.25.xsd">
+
+    <changeSet id="002-create-orders-table" author="performance-test">
+        <comment>Create Orders table with foreign key to Products</comment>
+        
+        <createTable tableName="Orders">
+            <column name="Id" type="int" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="ProductId" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="Quantity" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="OrderDate" type="datetime2" defaultValueComputed="GETDATE()">
+                <constraints nullable="false"/>
+            </column>
+            <column name="CustomerId" type="int">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint
+            baseTableName="Orders"
+            baseColumnNames="ProductId"
+            constraintName="FK_Orders_Products"
+            referencedTableName="Products"
+            referencedColumnNames="Id"
+            onDelete="CASCADE"/>
+    </changeSet>
+
+</databaseChangeLog>

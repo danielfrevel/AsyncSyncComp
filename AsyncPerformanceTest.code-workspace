@@ -1,0 +1,289 @@
+{
+  "folders": [
+    {
+      "name": "Performance Test Project",
+      "path": "."
+    }
+  ],
+  "settings": {
+    // .NET Core settings
+    "dotnet.defaultSolution": "AsyncPerformanceTest.sln",
+    "dotnet.completion.showCompletionItemsFromUnimportedNamespaces": true,
+    "dotnet.server.useOmnisharp": false,
+
+    // C# settings
+    "csharp.semanticHighlighting.enabled": true,
+    "csharp.format.enable": true,
+    "csharp.suppressDotnetInstallWarning": true,
+
+    // Python settings
+    "python.defaultInterpreterPath": "/usr/bin/python3.12",
+    "python.terminal.activateEnvironment": true,
+    "python.linting.enabled": true,
+    "python.linting.pylintEnabled": false,
+    "python.linting.flake8Enabled": true,
+    "python.formatting.provider": "black",
+
+    // File associations
+    "files.associations": {
+      "*.sql": "sql",
+      "*.js": "javascript",
+      "docker-compose.yml": "yaml",
+      "*.md": "markdown",
+      "*.cs": "csharp",
+      "https": "http"
+    },
+
+    // Editor settings
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    },
+    "editor.rulers": [80, 120],
+    "editor.minimap.enabled": false,
+
+    // Terminal settings
+    "terminal.integrated.defaultProfile.linux": "bash",
+    "terminal.integrated.cwd": "/workspaces/TestPerformance",
+
+    // File explorer settings
+    "explorer.fileNesting.enabled": true,
+    "explorer.fileNesting.patterns": {
+      "*.cs": "${capture}.*.cs",
+      "*.csproj": "${capture}.*.json, ${capture}.*.xml",
+      "docker-compose.yml": "docker-compose.*.yml, .dockerignore",
+      "package.json": "package-lock.json, yarn.lock, pnpm-lock.yaml"
+    },
+
+    // Git settings
+    "git.enableSmartCommit": true,
+    "git.confirmSync": false,
+    "git.autofetch": true,
+
+    // Performance monitoring
+    "search.exclude": {
+      "**/bin": true,
+      "**/obj": true,
+      "**/node_modules": true,
+      "**/.git": true,
+      "**/metrics-*.csv": true,
+      "**/results-*.json": true
+    },
+
+    // Docker settings
+    "docker.dockerPath": "docker",
+    "docker.enableDockerComposeLanguageService": true,
+    "containers.containerCommand": "docker",
+    "containers.enableComposeLanguageService": true
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "build",
+        "command": "dotnet",
+        "type": "process",
+        "args": [
+          "build",
+          "${workspaceFolder}/AsyncPerformanceTest/AsyncPerformanceTest.csproj",
+          "/property:GenerateFullPaths=true",
+          "/consoleloggerparameters:NoSummary"
+        ],
+        "problemMatcher": "$msCompile",
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        }
+      },
+      {
+        "label": "run",
+        "command": "dotnet",
+        "type": "process",
+        "args": [
+          "run",
+          "--project",
+          "${workspaceFolder}/AsyncPerformanceTest/AsyncPerformanceTest.csproj"
+        ],
+        "problemMatcher": "$msCompile",
+        "group": {
+          "kind": "build",
+          "isDefault": false
+        },
+        "isBackground": true,
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": false,
+          "panel": "new",
+          "showReuseMessage": true,
+          "clear": false
+        }
+      },
+      {
+        "label": "test-sync",
+        "command": "k6",
+        "type": "process",
+        "args": [
+          "run",
+          "${workspaceFolder}/load-tests/test-sync.js",
+          "--out",
+          "json=${workspaceFolder}/results/results-sync.json"
+        ],
+        "group": "test",
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": true,
+          "panel": "new"
+        }
+      },
+      {
+        "label": "test-async",
+        "command": "k6",
+        "type": "process",
+        "args": [
+          "run",
+          "${workspaceFolder}/load-tests/test-async.js",
+          "--out",
+          "json=${workspaceFolder}/results/results-async.json"
+        ],
+        "group": "test",
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": true,
+          "panel": "new"
+        }
+      },
+      {
+        "label": "start-monitoring",
+        "command": "bash",
+        "type": "process",
+        "args": ["${workspaceFolder}/scripts/start-monitoring.sh"],
+        "group": "test",
+        "isBackground": true,
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": false,
+          "panel": "new"
+        }
+      },
+      {
+        "label": "init-database",
+        "command": "bash",
+        "type": "process",
+        "args": ["${workspaceFolder}/init-database.sh"],
+        "group": "build",
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": true,
+          "panel": "new"
+        }
+      },
+      {
+        "label": "analyze-results",
+        "command": "python",
+        "type": "process",
+        "args": ["${workspaceFolder}/analysis/generate-report.py"],
+        "group": "test",
+        "dependsOn": [
+          "organize-data",
+          "analyze-threadpool",
+          "analyze-throughput",
+          "analyze-latency",
+          "analyze-errors"
+        ],
+        "presentation": {
+          "echo": true,
+          "reveal": "always",
+          "focus": true,
+          "panel": "new"
+        }
+      },
+      {
+        "label": "organize-data",
+        "command": "python",
+        "type": "process",
+        "args": ["${workspaceFolder}/analysis/organize-data.py"],
+        "group": "test"
+      },
+      {
+        "label": "analyze-threadpool",
+        "command": "python",
+        "type": "process",
+        "args": ["${workspaceFolder}/analysis/analyze-threadpool.py"],
+        "group": "test"
+      },
+      {
+        "label": "analyze-throughput",
+        "command": "python",
+        "type": "process",
+        "args": ["${workspaceFolder}/analysis/analyze-throughput.py"],
+        "group": "test"
+      },
+      {
+        "label": "analyze-latency",
+        "command": "python",
+        "type": "process",
+        "args": ["${workspaceFolder}/analysis/analyze-latency.py"],
+        "group": "test"
+      },
+      {
+        "label": "analyze-errors",
+        "command": "python",
+        "type": "process",
+        "args": ["${workspaceFolder}/analysis/analyze-errors.py"],
+        "group": "test"
+      }
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Launch ASP.NET Core",
+        "type": "coreclr",
+        "request": "launch",
+        "preLaunchTask": "build",
+        "program": "${workspaceFolder}/AsyncPerformanceTest/bin/Debug/net10.0/AsyncPerformanceTest.dll",
+        "args": [],
+        "cwd": "${workspaceFolder}/AsyncPerformanceTest",
+        "stopAtEntry": false,
+        "env": {
+          "ASPNETCORE_ENVIRONMENT": "Development",
+          "ASPNETCORE_URLS": "http://localhost:5000"
+        },
+        "sourceFileMap": {
+          "/Views": "${workspaceFolder}/Views"
+        }
+      },
+      {
+        "name": "Python: Analyze Results",
+        "type": "debugpy",
+        "request": "launch",
+        "program": "${workspaceFolder}/analysis/generate-report.py",
+        "console": "integratedTerminal",
+        "cwd": "${workspaceFolder}"
+      }
+    ]
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-dotnettools.csharp",
+      "ms-dotnettools.csdevkit",
+      "ms-python.python",
+      "ms-vscode.Rest-Client",
+      "ms-azuretools.vscode-docker",
+      "ms-vscode.vscode-json",
+      "redhat.vscode-yaml",
+      "ms-vscode.powershell",
+      "formulahendry.code-runner",
+      "ms-python.black-formatter",
+      "ms-python.flake8",
+      "donjayamanne.githistory",
+      "eamodio.gitlens"
+    ]
+  }
+}

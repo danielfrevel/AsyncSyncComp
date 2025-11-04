@@ -1,0 +1,5 @@
+@AsyncPerformanceTest_HostAddress = http://localhost:5000/api
+
+## Sync
+GET {{AsyncPerformanceTest_HostAddress}}/sync/products
+Accept: application/json

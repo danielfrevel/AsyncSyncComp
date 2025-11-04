@@ -1,0 +1,46 @@
+# .NET Core
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.dll
+*.pdb
+*.exe
+
+# Visual Studio / VS Code
+.vs/
+.vscode/settings.json
+.vscode/launch.json
+
+# Database
+*.mdf
+*.ldf
+
+# Liquibase
+database/lib/
+database/*.log
+database/*.tmp
+
+# Test Results
+results/
+metrics-*.csv
+results-*.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
